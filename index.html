@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1e1b4b" />
+    <title>CHSL Mock</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/png" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1 id="topbar-title">CHSL Tier I</h1>
+      <div class="top-actions">
+        <span id="net-dot" class="dot dot-online" title="Online"></span>
+        <button id="sync-queue-btn" class="btn btn-ghost hidden" type="button">
+          Sync (<span id="pending-count">0</span>)
+        </button>
+        <button id="settings-btn" class="btn btn-ghost" type="button">⚙</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- ==================== HOME ==================== -->
+      <section id="home-view">
+        <div id="subject-grid" class="subject-grid"></div>
+
+        <div class="card mt-2">
+          <div class="flex-between">
+            <h2
+              id="selected-subject-heading"
+              style="font-size: 0.98rem; font-weight: 800"
+            >
+              Tests
+            </h2>
+            <div class="flex-gap">
+              <select
+                id="timer-mode-select"
+                class="input"
+                style="
+                  width: auto;
+                  min-height: 36px;
+                  padding: 0.3rem 0.55rem;
+                  font-size: 0.8rem;
+                "
+              >
+                <option value="stopwatch" selected>No Limit</option>
+                <option value="15">15m</option>
+                <option value="20">20m</option>
+                <option value="25">25m</option>
+                <option value="30">30m</option>
+                <option value="custom">Custom</option>
+              </select>
+              <input
+                id="custom-mins"
+                type="number"
+                min="1"
+                max="180"
+                value="20"
+                class="input hidden"
+                style="
+                  width: 64px;
+                  min-height: 36px;
+                  padding: 0.3rem 0.45rem;
+                  font-size: 0.8rem;
+                "
+              />
+              <button
+                id="refresh-tests-btn"
+                class="btn btn-outline btn-sm btn-icon"
+                type="button"
+                title="Refresh"
+              >
+                ↻
+              </button>
+            </div>
+          </div>
+
+          <div id="test-list" class="test-list mt-2"></div>
+        </div>
+      </section>
+
+      <!-- ==================== EXAM ==================== -->
+      <section id="exam-view" class="hidden">
+        <div class="exam-strip">
+          <div class="flex-gap">
+            <span id="exam-tab-badge" class="badge badge-indigo">Test-01</span>
+            <span class="mono" style="font-weight: 800; font-size: 0.95rem"
+              >⏱ <span id="main-timer">00:00</span></span
+            >
+          </div>
+          <div class="flex-gap">
+            <button id="pause-btn" class="btn btn-outline btn-sm" type="button">
+              Pause
+            </button>
+            <button
+              id="submit-open-btn"
+              class="btn btn-success btn-sm"
+              type="button"
+            >
+              Submit
+            </button>
+          </div>
+        </div>
+
+        <div class="exam-layout">
+          <div class="card">
+            <div
+              class="flex-between"
+              style="
+                padding-bottom: 0.6rem;
+                border-bottom: 1px solid var(--border);
+              "
+            >
+              <div class="flex-gap">
+                <span id="q-num-badge" class="badge badge-indigo">Q1/25</span>
+                <span id="q-topic-badge" class="badge badge-slate">Topic</span>
+              </div>
+              <span
+                class="mono"
+                style="font-size: 0.78rem; color: var(--muted)"
+                id="q-timer"
+                >00:00</span
+              >
+            </div>
+
+            <p id="q-text" class="q-text"></p>
+            <div id="options-box" class="options-box"></div>
+
+            <!-- Sticky Bottom Nav on Mobile / Inline Footer on Desktop -->
+            <div class="exam-bottom-bar">
+              <button
+                id="prev-btn"
+                class="btn btn-outline btn-sm"
+                type="button"
+              >
+                ←
+              </button>
+              <button
+                id="clear-btn"
+                class="btn btn-outline btn-sm"
+                type="button"
+              >
+                Clear
+              </button>
+              <button id="mark-btn" class="btn btn-violet btn-sm" type="button">
+                Mark
+              </button>
+              <div class="flex-gap" style="justify-content: flex-end">
+                <button
+                  id="mobile-palette-btn"
+                  class="btn btn-outline btn-sm"
+                  type="button"
+                >
+                  Grid
+                </button>
+                <button
+                  id="next-btn"
+                  class="btn btn-primary btn-sm"
+                  style="flex: 1"
+                  type="button"
+                >
+                  Next →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card palette-desktop">
+            <div class="flex-between">
+              <strong style="font-size: 0.88rem">Palette</strong>
+              <span
+                id="pal-progress"
+                style="
+                  font-size: 0.76rem;
+                  color: var(--primary);
+                  font-weight: 700;
+                "
+                >0/25</span
+              >
+            </div>
+            <div id="palette-grid" class="palette-grid mt-2"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== RESULTS / REVIEW ==================== -->
+      <section id="results-view" class="hidden">
+        <div class="card" style="background: var(--primary-dark); color: #fff">
+          <div class="flex-between">
+            <h2 id="res-title" style="font-size: 1.1rem; font-weight: 800">
+              Results
+            </h2>
+            <div class="flex-gap">
+              <button id="res-retake-btn" class="btn btn-ghost" type="button">
+                Retake
+              </button>
+              <button id="back-home-btn" class="btn btn-ghost" type="button">
+                Home
+              </button>
+            </div>
+          </div>
+          <p
+            id="res-sync-status"
+            style="font-size: 0.78rem; color: #c7d2fe; margin-top: 0.3rem"
+          ></p>
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Score</div>
+              <div id="r-score" class="kpi-val">0/50</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Acc</div>
+              <div id="r-acc" class="kpi-val">0%</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Correct</div>
+              <div id="r-cor" class="kpi-val" style="color: #6ee7b7">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Wrong</div>
+              <div id="r-wrg" class="kpi-val" style="color: #fda4af">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Skip</div>
+              <div id="r-una" class="kpi-val">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Time</div>
+              <div id="r-time" class="kpi-val mono">00:00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-2">
+          <div class="filter-row" id="review-filters">
+            <button
+              type="button"
+              data-filter="all"
+              class="btn btn-outline btn-sm filter-btn active"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              data-filter="Correct"
+              class="btn btn-outline btn-sm filter-btn"
+            >
+              Correct
+            </button>
+            <button
+              type="button"
+              data-filter="Wrong"
+              class="btn btn-outline btn-sm filter-btn"
+            >
+              Wrong
+            </button>
+            <button
+              type="button"
+              data-filter="Unattempted"
+              class="btn btn-outline btn-sm filter-btn"
+            >
+              Skipped
+            </button>
+          </div>
+          <div
+            id="review-list"
+            class="mt-2"
+            style="display: flex; flex-direction: column; gap: 0.7rem"
+          ></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== MOBILE PALETTE SHEET ==================== -->
+    <div id="palette-modal" class="modal-backdrop hidden">
+      <div class="modal">
+        <div class="flex-between">
+          <strong style="font-size: 0.95rem"
+            >Questions (<span id="pal-progress-mob">0/25</span>)</strong
+          >
+          <button
+            id="close-palette-btn"
+            class="btn btn-outline btn-sm"
+            type="button"
+          >
+            Done
+          </button>
+        </div>
+        <div id="palette-grid-mob" class="palette-grid mt-2"></div>
+      </div>
+    </div>
+
+    <!-- ==================== SETTINGS MODAL ==================== -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+      <div class="modal">
+        <h3 style="font-size: 1rem; font-weight: 800">Apps Script Setup</h3>
+        <div class="mt-2">
+          <label
+            style="
+              font-size: 0.78rem;
+              font-weight: 700;
+              display: block;
+              margin-bottom: 0.25rem;
+            "
+            >Web App URL</label
+          >
+          <input
+            id="cfg-url"
+            type="url"
+            class="input"
+            placeholder="https://script.google.com/macros/s/.../exec"
+          />
+        </div>
+        <div class="mt-2">
+          <label
+            style="
+              font-size: 0.78rem;
+              font-weight: 700;
+              display: block;
+              margin-bottom: 0.25rem;
+            "
+            >Secret Token</label
+          >
+          <input
+            id="cfg-token"
+            type="text"
+            class="input"
+            placeholder="SECRET_TOKEN"
+          />
+        </div>
+        <div class="flex-between mt-2" style="padding-top: 0.5rem">
+          <button
+            id="test-conn-btn"
+            class="btn btn-outline btn-sm"
+            type="button"
+          >
+            Ping
+          </button>
+          <div class="flex-gap">
+            <button
+              id="close-settings-btn"
+              class="btn btn-outline btn-sm"
+              type="button"
+            >
+              Cancel
+            </button>
+            <button
+              id="save-settings-btn"
+              class="btn btn-primary btn-sm"
+              type="button"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SUBMIT MODAL ==================== -->
+    <div id="submit-modal" class="modal-backdrop hidden">
+      <div class="modal">
+        <h3 style="font-size: 1rem; font-weight: 800">Submit Test?</h3>
+        <p
+          id="submit-summary-text"
+          style="font-size: 0.86rem; color: var(--muted); margin-top: 0.35rem"
+        ></p>
+        <div class="flex-between mt-2" style="padding-top: 0.5rem">
+          <button id="cancel-submit-btn" class="btn btn-outline" type="button">
+            Cancel
+          </button>
+          <button id="confirm-submit-btn" class="btn btn-success" type="button">
+            Submit
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
